@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>QR-Code Generator</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #fafafa;
+            --surface: #ffffff;
+            --text: #18181b;
+            --text-secondary: #52525b;
+            --muted: #a1a1aa;
+            --border: #e4e4e7;
+            --border-strong: #d4d4d8;
+            --btn-bg: #18181b;
+            --btn-bg-hover: #3f3f46;
+            --btn-text: #ffffff;
+            --error: #ef4444;
+            --error-bg: #fef2f2;
+            --error-border: #fecaca;
+            --success: #16a34a;
+            --success-bg: #f0fdf4;
+            --success-border: #bbf7d0;
+            --checker-a: #ffffff;
+            --checker-b: #e4e4e7;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #000000;
+                --surface: #18181b;
+                --text: #fafafa;
+                --text-secondary: #a1a1aa;
+                --muted: #71717a;
+                --border: #27272a;
+                --border-strong: #3f3f46;
+                --btn-bg: #fafafa;
+                --btn-bg-hover: #d4d4d8;
+                --btn-text: #18181b;
+                --error: #f87171;
+                --error-bg: rgba(239, 68, 68, 0.1);
+                --error-border: rgba(239, 68, 68, 0.3);
+                --success: #4ade80;
+                --success-bg: rgba(34, 197, 94, 0.1);
+                --success-border: rgba(34, 197, 94, 0.3);
+                --checker-a: #18181b;
+                --checker-b: #27272a;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont,
+                         "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 640px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 1.75rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            margin: 0 0 32px;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .form {
+            display: grid;
+            gap: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+        }
+
+        input[type="url"],
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            outline: none;
+            background: var(--surface);
+            color: var(--text);
+            transition: border-color 0.2s ease;
+        }
+
+        input[type="url"]:hover,
+        input[type="text"]:hover,
+        input[type="number"]:hover {
+            border-color: var(--border-strong);
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"] {
+            appearance: textfield;
+            -moz-appearance: textfield;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--text);
+        }
+
+        input:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .color-row,
+        .options-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .options-row {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .advanced {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .advanced summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 14px 16px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            list-style: none;
+        }
+
+        .advanced summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .advanced summary::after {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-right: 1.5px solid var(--muted);
+            border-bottom: 1.5px solid var(--muted);
+            transform: rotate(45deg);
+            transition: transform 0.2s ease;
+        }
+
+        .advanced[open] summary {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .advanced[open] summary::after {
+            transform: rotate(-135deg);
+        }
+
+        .advanced-content {
+            display: grid;
+            gap: 24px;
+            padding: 20px 16px;
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23a1a1aa' stroke-width='1.5'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+        }
+
+        .color-input {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input[type="color"] {
+            width: 46px;
+            height: 44px;
+            padding: 3px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            background: var(--surface);
+            transition: border-color 0.2s ease;
+        }
+
+        input[type="color"]:hover {
+            border-color: var(--border-strong);
+        }
+
+        .transparent-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .switch {
+            position: relative;
+            top: 3px;
+            display: inline-flex;
+            align-items: center;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .switch input {
+            position: absolute;
+            width: 0;
+            height: 0;
+            opacity: 0;
+        }
+
+        .switch-track {
+            display: inline-block;
+            width: 40px;
+            height: 24px;
+            border-radius: 999px;
+            background: var(--border-strong);
+            transition: background-color 0.2s ease;
+        }
+
+        .switch-thumb {
+            display: block;
+            width: 20px;
+            height: 20px;
+            margin: 2px;
+            border-radius: 50%;
+            background: var(--surface);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease;
+        }
+
+        .switch input:checked + .switch-track {
+            background: var(--btn-bg);
+        }
+
+        .switch input:checked + .switch-track .switch-thumb {
+            transform: translateX(16px);
+        }
+
+        .switch input:focus-visible + .switch-track {
+            outline: 2px solid var(--text);
+            outline-offset: 2px;
+        }
+
+        .switch-label {
+            margin: 0;
+            text-transform: none;
+            letter-spacing: normal;
+            font-weight: 400;
+            font-size: 0.9rem;
+            line-height: 24px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        button {
+            width: 100%;
+            border: 0;
+            border-radius: 999px;
+            padding: 14px 20px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background: var(--btn-bg-hover);
+        }
+
+        .secondary-button {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+            margin-top: 10px;
+        }
+
+        .secondary-button:hover {
+            background: var(--bg);
+            border-color: var(--border-strong);
+        }
+
+        .error,
+        .success {
+            display: none;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            font-size: 0.9rem;
+        }
+
+        .error {
+            background: var(--error-bg);
+            border-color: var(--error-border);
+            color: var(--error);
+        }
+
+        .success {
+            background: var(--success-bg);
+            border-color: var(--success-border);
+            color: var(--success);
+        }
+
+        .result {
+            display: none;
+            margin-top: 32px;
+            padding-top: 32px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .result h2 {
+            margin: 0 0 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        #qr-container {
+            display: inline-flex;
+            padding: 20px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background:
+                repeating-conic-gradient(
+                    var(--checker-b) 0% 25%,
+                    var(--checker-a) 0% 50%
+                ) 50% / 20px 20px;
+        }
+
+        #qr-canvas {
+            display: block;
+            width: min(400px, 100%);
+            height: auto;
+            image-rendering: pixelated;
+            border-radius: 4px;
+        }
+
+        .download-button {
+            max-width: 400px;
+            margin: 20px auto 0;
+        }
+
+        .info {
+            margin: 24px 0 0;
+            padding: 16px 20px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 6px 0;
+        }
+
+        .info-row:not(:last-child) {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .info-row dt {
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .info-row dd {
+            margin: 0;
+            color: var(--text);
+            font-weight: 500;
+            text-align: right;
+            word-break: break-all;
+        }
+
+        @media (max-width: 650px) {
+            .container {
+                padding: 24px;
+            }
+
+            .color-row,
+            .options-row {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>QR-Code Generator</h1>
+
+    <p class="subtitle">
+        Erstelle einen individuellen QR-Code direkt im Browser. Ohne Abo bullshit.
+    </p>
+
+    <form id="qr-form" class="form">
+
+        <div>
+            <label for="url">URL</label>
+
+            <input
+                type="url"
+                id="url"
+                name="url"
+                placeholder="https://example.com"
+                required
+            >
+        </div>
+
+        <details class="advanced">
+            <summary>Erweiterte Einstellungen</summary>
+
+            <div class="advanced-content">
+
+                <div>
+                    <label for="filename">Dateiname</label>
+
+                    <input
+                        type="text"
+                        id="filename"
+                        value="qr-code.png"
+                        placeholder="qr-code.png"
+                    >
+                </div>
+
+                <div class="options-row">
+
+                    <div>
+                        <label for="size">Größe</label>
+
+                        <select id="size">
+                            <option value="300">300 × 300 px</option>
+                            <option value="500">500 × 500 px</option>
+                            <option value="800">800 × 800 px</option>
+                            <option value="1000" selected>1000 × 1000 px</option>
+                            <option value="1500">1500 × 1500 px</option>
+                            <option value="2000">2000 × 2000 px</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="correction">Fehlerkorrektur</label>
+
+                        <select id="correction">
+                            <option value="L">L (Low)</option>
+                            <option value="M">M (Medium)</option>
+                            <option value="Q">Q (Quartile)</option>
+                            <option value="H" selected>H (High)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="margin">Rand (Module)</label>
+
+                        <input
+                            type="number"
+                            id="margin"
+                            value="4"
+                            min="0"
+                            max="10"
+                            step="1"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="shape">Modulform</label>
+
+                        <select id="shape">
+                            <option value="square" selected>Eckig</option>
+                            <option value="rounded">Abgerundet</option>
+                            <option value="dots">Punkte</option>
+                        </select>
+                    </div>
+
+                </div>
+
+            </div>
+        </details>
+
+        <div class="color-row">
+
+            <div>
+                <label for="dark-color">
+                    Vordergrundfarbe
+                </label>
+
+                <div class="color-input">
+                    <input
+                        type="color"
+                        id="dark-color-picker"
+                        value="#000000"
+                    >
+
+                    <input
+                        type="text"
+                        id="dark-color"
+                        value="#000000"
+                        maxlength="9"
+                    >
+                </div>
+            </div>
+
+            <div>
+                <label for="light-color">
+                    Hintergrundfarbe
+                </label>
+
+                <div class="color-input">
+                    <input
+                        type="color"
+                        id="light-color-picker"
+                        value="#ffffff"
+                    >
+
+                    <input
+                        type="text"
+                        id="light-color"
+                        value="#ffffff"
+                        maxlength="9"
+                    >
+                </div>
+
+                <div class="transparent-row">
+                    <label class="switch">
+                        <input
+                            type="checkbox"
+                            id="transparent"
+                        >
+                        <span class="switch-track">
+                            <span class="switch-thumb"></span>
+                        </span>
+                    </label>
+
+                    <label
+                        for="transparent"
+                        class="switch-label"
+                    >
+                        Transparenter Hintergrund
+                    </label>
+                </div>
+            </div>
+
+        </div>
+
+        <div>
+            <button type="submit">
+                QR-Code generieren
+            </button>
+        </div>
+
+        <div id="error" class="error"></div>
+        <div id="success" class="success"></div>
+
+    </form>
+
+    <div id="result" class="result">
+
+        <h2>Dein QR-Code</h2>
+
+        <div id="qr-container">
+            <canvas id="qr-canvas"></canvas>
+        </div>
+
+        <button
+            id="download"
+            type="button"
+            class="download-button secondary-button"
+        >
+            PNG herunterladen
+        </button>
+
+        <dl class="info">
+
+            <div class="info-row">
+                <dt>URL</dt>
+                <dd id="info-url"></dd>
+            </div>
+
+            <div class="info-row">
+                <dt>Größe</dt>
+                <dd id="info-size"></dd>
+            </div>
+
+            <div class="info-row">
+                <dt>Fehlerkorrektur</dt>
+                <dd id="info-correction"></dd>
+            </div>
+
+            <div class="info-row">
+                <dt>Rand</dt>
+                <dd id="info-margin"></dd>
+            </div>
+
+            <div class="info-row">
+                <dt>Modulform</dt>
+                <dd id="info-shape"></dd>
+            </div>
+
+        </dl>
+
+    </div>
+
+</div>
+
+
+<!-- QRCode.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+
+    const form = document.getElementById("qr-form");
+
+    const urlInput = document.getElementById("url");
+    const filenameInput = document.getElementById("filename");
+
+    const sizeSelect = document.getElementById("size");
+    const correctionSelect = document.getElementById("correction");
+    const marginInput = document.getElementById("margin");
+    const shapeSelect = document.getElementById("shape");
+
+    const darkColor = document.getElementById("dark-color");
+    const darkColorPicker = document.getElementById("dark-color-picker");
+
+    const lightColor = document.getElementById("light-color");
+    const lightColorPicker = document.getElementById("light-color-picker");
+
+    const transparent = document.getElementById("transparent");
+
+    const errorBox = document.getElementById("error");
+    const successBox = document.getElementById("success");
+
+    const result = document.getElementById("result");
+    const qrContainer = document.getElementById("qr-canvas");
+
+    const downloadButton = document.getElementById("download");
+
+    const infoUrl = document.getElementById("info-url");
+    const infoSize = document.getElementById("info-size");
+    const infoCorrection = document.getElementById("info-correction");
+    const infoMargin = document.getElementById("info-margin");
+    const infoShape = document.getElementById("info-shape");
+
+    const CORRECTION_LABELS = {
+        L: "L (Low)",
+        M: "M (Medium)",
+        Q: "Q (Quartile)",
+        H: "H (High)"
+    };
+
+    const SHAPE_LABELS = {
+        square: "Eckig",
+        rounded: "Abgerundet",
+        dots: "Punkte"
+    };
+
+
+    /*
+     * HEX-Farbvalidierung
+     *
+     * Unterstützt:
+     * #RGB
+     * #RGBA
+     * #RRGGBB
+     * #RRGGBBAA
+     */
+    const HEX_COLOR_REGEX =
+        /^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+
+
+    function isValidHexColor(color) {
+        return HEX_COLOR_REGEX.test(color);
+    }
+
+
+    function showError(message) {
+
+        errorBox.textContent = "❌ " + message;
+        errorBox.style.display = "block";
+
+        successBox.style.display = "none";
+    }
+
+
+    function showSuccess(message) {
+
+        successBox.textContent = "✅ " + message;
+        successBox.style.display = "block";
+
+        errorBox.style.display = "none";
+    }
+
+
+    function clearMessages() {
+
+        errorBox.style.display = "none";
+        successBox.style.display = "none";
+    }
+
+
+    /*
+     * Synchronisation Color Picker → Textfeld
+     */
+    darkColorPicker.addEventListener("input", () => {
+        darkColor.value = darkColorPicker.value;
+    });
+
+
+    lightColorPicker.addEventListener("input", () => {
+
+        if (!transparent.checked) {
+            lightColor.value = lightColorPicker.value;
+        }
+
+    });
+
+
+    /*
+     * Transparenz aktivieren/deaktivieren
+     */
+    transparent.addEventListener("change", () => {
+
+        if (transparent.checked) {
+
+            lightColor.disabled = true;
+            lightColorPicker.disabled = true;
+
+        } else {
+
+            lightColor.disabled = false;
+            lightColorPicker.disabled = false;
+
+        }
+
+    });
+
+
+    /*
+     * Erzeugt die Rohdaten (Modul-Matrix) eines QR-Codes über
+     * QRCode.js, ohne dessen eigene Zeichenroutine zu nutzen -
+     * so lässt sich die Form jedes einzelnen Moduls frei bestimmen.
+     */
+    function generateQrMatrix(text, correctLevel) {
+
+        const container = document.createElement("div");
+
+        container.style.position = "absolute";
+        container.style.left = "-99999px";
+
+        document.body.appendChild(container);
+
+        let qr;
+
+        try {
+
+            qr = new QRCode(container, {
+                text: text,
+                width: 1,
+                height: 1,
+                correctLevel: correctLevel
+            });
+
+        } finally {
+
+            document.body.removeChild(container);
+        }
+
+        const oQrCode = qr._oQRCode;
+
+        if (!oQrCode) {
+            throw new Error("QR-Code konnte nicht erzeugt werden.");
+        }
+
+        const moduleCount = oQrCode.getModuleCount();
+        const matrix = [];
+
+        for (let row = 0; row < moduleCount; row++) {
+
+            const rowValues = [];
+
+            for (let col = 0; col < moduleCount; col++) {
+                rowValues.push(oQrCode.isDark(row, col));
+            }
+
+            matrix.push(rowValues);
+        }
+
+        return { moduleCount: moduleCount, matrix: matrix };
+    }
+
+
+    /*
+     * Zeichenpfad für ein abgerundetes Rechteck (breite Browserkompatibilität
+     * statt CanvasRenderingContext2D.roundRect).
+     */
+    function pathRoundedRect(ctx, x, y, w, h, radius) {
+
+        const r = Math.min(radius, w / 2, h / 2);
+
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+    }
+
+
+    /*
+     * Zeichnet ein einzelnes dunkles Modul in der gewählten Form.
+     */
+    function drawModule(ctx, x, y, size, shape) {
+
+        if (shape === "dots") {
+
+            const radius = size * 0.42;
+
+            ctx.beginPath();
+            ctx.arc(x + size / 2, y + size / 2, radius, 0, Math.PI * 2);
+            ctx.fill();
+
+        } else if (shape === "rounded") {
+
+            const inset = size * 0.06;
+
+            pathRoundedRect(
+                ctx,
+                x + inset,
+                y + inset,
+                size - inset * 2,
+                size - inset * 2,
+                size * 0.28
+            );
+
+            ctx.fill();
+
+        } else {
+
+            ctx.fillRect(x, y, size, size);
+        }
+    }
+
+
+    /*
+     * Zeichnet den kompletten QR-Code (inkl. Rand) auf ein Canvas.
+     */
+    function drawQrCode(ctx, matrix, moduleCount, size, margin, dark, light, isTransparent, shape) {
+
+        const moduleSize = size / (moduleCount + margin * 2);
+
+        ctx.clearRect(0, 0, size, size);
+
+        if (!isTransparent) {
+            ctx.fillStyle = light;
+            ctx.fillRect(0, 0, size, size);
+        }
+
+        ctx.fillStyle = dark;
+
+        for (let row = 0; row < moduleCount; row++) {
+            for (let col = 0; col < moduleCount; col++) {
+
+                if (!matrix[row][col]) {
+                    continue;
+                }
+
+                const x = (col + margin) * moduleSize;
+                const y = (row + margin) * moduleSize;
+
+                drawModule(ctx, x, y, moduleSize, shape);
+            }
+        }
+    }
+
+
+    /*
+     * Generierung
+     */
+    form.addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        clearMessages();
+
+        const url = urlInput.value.trim();
+
+        let filename = filenameInput.value.trim();
+
+        let dark = darkColor.value.trim();
+        let light = lightColor.value.trim();
+
+        const size = parseInt(sizeSelect.value, 10);
+        const correctionLevel = correctionSelect.value;
+        const shape = shapeSelect.value;
+
+        let margin = parseInt(marginInput.value, 10);
+
+        if (Number.isNaN(margin)) {
+            margin = 0;
+        }
+
+        margin = Math.min(10, Math.max(0, margin));
+        marginInput.value = margin;
+
+
+        /*
+         * URL validieren
+         */
+        try {
+
+            const parsedUrl = new URL(url);
+
+            if (
+                parsedUrl.protocol !== "http:" &&
+                parsedUrl.protocol !== "https:"
+            ) {
+                showError(
+                    "Bitte eine HTTP- oder HTTPS-URL verwenden."
+                );
+
+                return;
+            }
+
+        } catch {
+
+            showError(
+                `"${url}" ist keine gültige URL.`
+            );
+
+            return;
+        }
+
+
+        /*
+         * Vordergrundfarbe validieren
+         */
+        if (!isValidHexColor(dark)) {
+
+            showError(
+                `Ungültige Vordergrundfarbe: "${dark}"`
+            );
+
+            return;
+        }
+
+
+        /*
+         * Hintergrundfarbe
+         */
+        if (!transparent.checked && !isValidHexColor(light)) {
+
+            showError(
+                `Ungültige Hintergrundfarbe: "${light}"`
+            );
+
+            return;
+        }
+
+
+        /*
+         * Dateiname korrigieren
+         */
+        if (!filename) {
+            filename = "qr-code.png";
+        }
+
+        if (!filename.toLowerCase().endsWith(".png")) {
+            filename += ".png";
+        }
+
+        const correctLevel = QRCode.CorrectLevel[correctionLevel];
+
+        try {
+
+            const { moduleCount, matrix } = generateQrMatrix(url, correctLevel);
+
+
+            /*
+             * Canvas vorbereiten
+             */
+            const canvas = document.createElement("canvas");
+
+            canvas.width = size;
+            canvas.height = size;
+
+            const ctx = canvas.getContext("2d");
+
+            drawQrCode(
+                ctx, matrix, moduleCount, size, margin,
+                dark, light, transparent.checked, shape
+            );
+
+
+            /*
+             * Canvas im Ergebnis anzeigen
+             */
+            qrContainer.width = size;
+            qrContainer.height = size;
+
+            const visibleContext = qrContainer.getContext("2d");
+
+            visibleContext.clearRect(0, 0, size, size);
+            visibleContext.drawImage(canvas, 0, 0);
+
+
+            /*
+             * Informationen anzeigen
+             */
+            infoUrl.textContent = url;
+            infoSize.textContent = `${size} × ${size} px`;
+            infoCorrection.textContent = CORRECTION_LABELS[correctionLevel];
+            infoMargin.textContent = `${margin} Module`;
+            infoShape.textContent = SHAPE_LABELS[shape];
+
+            result.style.display = "block";
+
+            showSuccess(
+                "QR-Code wurde erfolgreich erzeugt."
+            );
+
+
+            /*
+             * Download vorbereiten
+             */
+            downloadButton.onclick = () => {
+
+                canvas.toBlob((blob) => {
+
+                    if (!blob) {
+
+                        showError(
+                            "PNG konnte nicht erstellt werden."
+                        );
+
+                        return;
+                    }
+
+                    const downloadUrl =
+                        URL.createObjectURL(blob);
+
+                    const link =
+                        document.createElement("a");
+
+                    link.href = downloadUrl;
+                    link.download = filename;
+
+                    document.body.appendChild(link);
+
+                    link.click();
+
+                    link.remove();
+
+                    URL.revokeObjectURL(downloadUrl);
+
+                }, "image/png");
+
+            };
+
+        } catch (err) {
+
+            showError(
+                "Fehler beim Erzeugen des QR-Codes."
+            );
+
+            console.error(err);
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
+
